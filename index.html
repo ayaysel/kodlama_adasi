@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blok Kodlama Oyun Alanı ve Öğretmen Atölyesi (8 Yaş)</title>
+<style>
+  /* --- TASARIM DEĞİŞKENLERİ VE RENK PALETİ --- */
+  :root {
+    --bg-main: #F0F7FF;
+    --bg-card: #FFFFFF;
+    --primary: #4C97FF;
+    --primary-dark: #3373CC;
+    --action: #59C059;
+    --action-dark: #389438;
+    --control: #FFAB19;
+    --control-dark: #CF8B17;
+    --danger: #FF6680;
+    --danger-dark: #D9455F;
+    --text-main: #2D3748;
+    --text-muted: #64748B;
+    --border-soft: #E2E8F0;
+    --shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- ÜST MENÜ (NAVİGASYON) --- */
+  header {
+    background: var(--bg-card);
+    padding: 12px 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    z-index: 20;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    min-height: 46px;
+    padding: 8px 18px;
+    border: 2px solid var(--border-soft);
+    background: #F8FAFC;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn:hover {
+    background: #EDF2F7;
+    transform: translateY(-1px);
+  }
+
+  .nav-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary-dark);
+    box-shadow: 0 3px 0 var(--primary-dark);
+  }
+
+  .sound-btn {
+    min-height: 46px;
+    min-width: 46px;
+    border-radius: 14px;
+    border: 2px solid var(--border-soft);
+    background: white;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .sound-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* --- ANA KONTEYNER --- */
+  main {
+    flex: 1;
+    padding: 16px;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  /* --- SEVİYE SEÇİCİ ÇUBUĞU --- */
+  .level-bar {
+    background: var(--bg-card);
+    padding: 12px 16px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .level-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .level-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .custom-divider {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--control-dark);
+    background: #FFFBEB;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1.5px dashed var(--control);
+  }
+
+  .lvl-chip {
+    min-height: 46px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--border-soft);
+    background: #F8FAFC;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+
+  .lvl-chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+
+  .lvl-chip.active {
+    background: #EBF8FF;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    box-shadow: 0 2px 0 var(--primary);
+  }
+
+  .lvl-chip.custom {
+    border-style: dashed;
+    border-color: var(--control-dark);
+    background: #FFFDF5;
+  }
+
+  .lvl-stars {
+    font-size: 0.75rem;
+    line-height: 1;
+    margin-top: 3px;
+  }
+
+  /* --- 3 SÜTUNLU OYUN ALANI DÜZENİ --- */
+  .game-layout {
+    display: grid;
+    grid-template-columns: 275px 1fr 430px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 1150px) {
+    .game-layout {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stage-panel {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .game-layout {
+      grid-template-columns: 1fr;
+    }
+    .stage-panel {
+      grid-column: span 1;
+    }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-height: 550px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--bg-main);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* --- KOD BLOKLARI (SCRATCH / BLOCKLY STİLİ) --- */
+  .palette-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .code-block {
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+  }
+
+  .code-block:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .block-move {
+    background: var(--primary);
+    border: 2px solid var(--primary-dark);
+  }
+
+  .block-action {
+    background: var(--action);
+    border: 2px solid var(--action-dark);
+  }
+
+  .block-loop {
+    background: var(--control);
+    border: 2px solid var(--control-dark);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .loop-select {
+    background: white;
+    color: var(--text-main);
+    border: none;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .loop-body {
+    background: rgba(255, 255, 255, 0.28);
+    border-left: 8px solid var(--control-dark);
+    border-radius: 10px;
+    padding: 8px;
+    margin-top: 8px;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .loop-placeholder {
+    font-size: 0.85rem;
+    color: #FFF;
+    text-align: center;
+    padding: 8px;
+    border: 2px dashed rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+  }
+
+  /* --- KODLAMA ÇALIŞMA ALANI --- */
+  .start-hat {
+    background: #38B2AC;
+    border: 2px solid #2C7A7B;
+    color: white;
+    font-weight: 800;
+    padding: 12px 18px;
+    border-radius: 24px 24px 8px 8px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    box-shadow: 0 3px 0 #2C7A7B;
+  }
+
+  .workspace-area {
+    flex: 1;
+    background: #F8FAFC;
+    border: 2px dashed #CBD5E0;
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 400px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .workspace-area.drag-over, .loop-body.drag-over {
+    background: #EBF8FF;
+    border-color: var(--primary);
+  }
+
+  .block-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mini-btn {
+    background: rgba(0, 0, 0, 0.22);
+    border: none;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .mini-btn:hover {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .active-step {
+    outline: 4px solid #F6E05E !important;
+    box-shadow: 0 0 18px rgba(246, 224, 94, 0.95) !important;
+    transform: scale(1.02);
+    z-index: 10;
+  }
+
+  /* --- OYUN SAHNESİ VE IZGARA --- */
+  .hint-box {
+    background: #FEFCBF;
+    border: 2px solid #F6E05E;
+    color: #744210;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .grid-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 6px 0 16px 0;
+  }
+
+  .game-grid {
+    display: grid;
+    background: #CBD5E0;
+    border: 4px solid #4A5568;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    max-width: 370px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .grid-cell {
+    background: #EDF2F7;
+    border: 1px solid #CBD5E0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    position: relative;
+  }
+
+  .grid-cell:nth-child(even) {
+    background: #E2E8F0;
+  }
+
+  /* Karakter ve Dönüş Animasyonu */
+  .character-sprite {
+    position: absolute;
+    transition: top 0.36s ease, left 0.36s ease, transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .char-inner {
+    width: 80%;
+    height: 80%;
+    background: white;
+    border: 3px solid var(--primary-dark);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22);
+    position: relative;
+  }
+
+  .dir-arrow {
+    position: absolute;
+    top: -9px;
+    background: var(--danger);
+    color: white;
+    font-size: 0.65rem;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    border: 1.5px solid white;
+  }
+
+  .stage-controls {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    min-height: 48px;
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+    transition: transform 0.1s;
+  }
+
+  .ctrl-btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+
+  .ctrl-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-run { background: var(--action); }
+  .btn-step { background: var(--primary); }
+  .btn-reset { background: var(--control); }
+  .btn-danger { background: var(--danger); }
+
+  .feedback-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-weight: 700;
+    text-align: center;
+    display: none;
+    font-size: 0.95rem;
+  }
+
+  .feedback-info { background: #EBF8FF; color: #2B6CB0; border: 2px solid #90CDF4; }
+  .feedback-warn { background: #FFFAF0; color: #C05621; border: 2px solid #FBD38D; }
+  .feedback-win  { background: #F0FFF4; color: #276749; border: 2px solid #9AE6B4; }
+
+  /* --- ÖĞRETMEN SEVİYE EDİTÖRÜ MODÜLÜ --- */
+  .editor-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    background: var(--bg-card);
+    padding: 24px;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  @media (max-width: 880px) {
+    .editor-layout { grid-template-columns: 1fr; }
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+  }
+
+  .form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    font-size: 1rem;
+    background: #F8FAFC;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    min-height: 46px;
+    border: 2px solid var(--border-soft);
+    background: #F8FAFC;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .tool-btn.active {
+    background: #EBF8FF;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    box-shadow: 0 2px 0 var(--primary);
+  }
+
+  .editor-grid-cell {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .editor-grid-cell:hover {
+    background: #BEE3F8 !important;
+  }
+
+  /* --- YAZDIRILABİLİR A4 ÇALIŞMA KAĞIDI MODÜLÜ --- */
+  .worksheet-toolbar {
+    background: var(--bg-card);
+    padding: 14px 20px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .a4-sheet {
+    background: white;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 15mm;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    color: black;
+  }
+
+  @media (max-width: 820px) {
+    .a4-sheet {
+      width: 100%;
+      padding: 16px;
+    }
+  }
+
+  .ws-header {
+    border: 2.5px solid #000;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .ws-title {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ws-meta {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .ws-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ws-grid-box {
+    border: 2px solid #000;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .ws-grid {
+    display: grid;
+    border: 2.5px solid #000;
+    margin: 10px auto;
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .ws-cell {
+    border: 1px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    background: white;
+  }
+
+  .ws-commands-pool {
+    border: 2px dashed #000;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 14px;
+  }
+
+  .ws-pool-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .ws-chip {
+    border: 1.5px solid #000;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    background: #FFF;
+  }
+
+  .ws-steps-box {
+    border: 2px solid #000;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .ws-step-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .ws-step-num {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .ws-step-blank {
+    flex: 1;
+    height: 32px;
+    border: 1.5px dashed #444;
+    border-radius: 8px;
+  }
+
+  .ws-answer-key {
+    margin-top: 16px;
+    border: 2px solid #000;
+    background: #F8FAFC;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    display: none;
+  }
+
+  /* --- MODAL VE KONFETİ --- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+
+  .modal-card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    max-width: 430px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    animation: popIn 0.3s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.82); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  /* --- YAZDIRMA (@media print) KURALLARI --- */
+  @media print {
+    body {
+      background: white;
+    }
+    header, .worksheet-toolbar, #tab-game, #tab-editor, .modal-overlay, .confetti-canvas {
+      display: none !important;
+    }
+    main {
+      padding: 0;
+      margin: 0;
+      max-width: 100%;
+    }
+    #tab-worksheet {
+      display: block !important;
+    }
+    .a4-sheet {
+      box-shadow: none;
+      width: 100%;
+      min-height: auto;
+      padding: 0;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<!-- ÜST MENÜ -->
+<header>
+  <div class="logo">
+    <span>🤖</span>
+    <span>Blok Kodlama Oyun Alanı</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchTab('game')" id="nav-game">🎮 Oyun Alanı</button>
+    <button class="nav-btn" onclick="switchTab('editor')" id="nav-editor">🛠️ Seviye Editörü</button>
+    <button class="nav-btn" onclick="switchTab('worksheet')" id="nav-worksheet">🖨️ Çalışma Kağıdı Yazdır</button>
+  </div>
+  <button class="sound-btn" id="soundToggle" onclick="toggleSound()" title="Sesi Aç/Kapat">🔊</button>
+</header>
+
+<main>
+  <!-- =========================================================
+       1. MODÜL: ÖĞRENCİ OYUN ALANI
+       ========================================================= -->
+  <section id="tab-game" class="tab-content active">
+    <div class="level-bar">
+      <div class="level-groups">
+        <div class="level-list" id="defaultLevelList"></div>
+        <div class="level-list" id="customLevelList"></div>
+      </div>
+      <div style="font-weight: 800; color: var(--primary-dark); background:#EBF8FF; padding:8px 14px; border-radius:12px;" id="idealBlockInfo">
+        🎯 İdeal Blok: 3
+      </div>
+    </div>
+
+    <div class="game-layout">
+      <!-- Sol Panel: Blok Paleti -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>🧩 Kod Blokları</span>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Tıkla / Sürükle</span>
+        </div>
+        <div class="palette-list">
+          <div class="code-block block-move" draggable="true" ondragstart="dragPalette(event, 'MOVE')" onclick="addBlock('MOVE')">
+            <span>⬆️ İleri Git</span>
+            <span>+</span>
+          </div>
+          <div class="code-block block-move" draggable="true" ondragstart="dragPalette(event, 'RIGHT')" onclick="addBlock('RIGHT')">
+            <span>↪️ Sağa Dön</span>
+            <span>+</span>
+          </div>
+          <div class="code-block block-move" draggable="true" ondragstart="dragPalette(event, 'LEFT')" onclick="addBlock('LEFT')">
+            <span>↩️ Sola Dön</span>
+            <span>+</span>
+          </div>
+          <div class="code-block block-action" draggable="true" ondragstart="dragPalette(event, 'COLLECT')" onclick="addBlock('COLLECT')">
+            <span>⭐ Yıldızı Topla</span>
+            <span>+</span>
+          </div>
+          <div class="code-block block-loop" draggable="true" ondragstart="dragPalette(event, 'LOOP')" onclick="addBlock('LOOP')">
+            <div class="loop-header">
+              <span>🔄 ... Defa Tekrarla</span>
+              <span>+</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: auto; padding-top: 16px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.4;">
+          💡 <strong>Nasıl Oynanır?</strong><br>
+          Bloklara tıklayarak sağdaki alana ekle. Sıralamayı değiştirmek için blokları sürükleyebilirsin!
+        </div>
+      </div>
+
+      <!-- Orta Panel: Kodlama Alanı -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>📝 Kodlama Alanı</span>
+          <button class="mini-btn" style="background:var(--danger); width:auto; padding:0 12px;" onclick="clearWorkspace()">🗑️ Temizle</button>
+        </div>
+        <div class="start-hat">🚩 Başla</div>
+        <div class="workspace-area" id="workspaceArea" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropWorkspace(event, null)">
+          <!-- Öğrencinin seçtiği bloklar buraya eklenecek -->
+        </div>
+      </div>
+
+      <!-- Sağ Panel: Oyun Sahnesi -->
+      <div class="panel stage-panel">
+        <div class="panel-title">
+          <span id="stageLevelTitle">Seviye 1</span>
+          <span id="starCounter" style="background:#FFFBEB; padding:4px 10px; border-radius:10px; border:1px solid #F6E05E;">⭐ 0 / 0</span>
+        </div>
+        <div class="hint-box" id="levelHintBox">İpucu yükleniyor...</div>
+        <div class="grid-wrapper">
+          <div class="game-grid" id="gameGrid"></div>
+        </div>
+        <div class="stage-controls">
+          <button class="ctrl-btn btn-run" id="btnRun" onclick="runProgram()">▶️ Çalıştır</button>
+          <button class="ctrl-btn btn-step" id="btnStep" onclick="stepProgram()">👣 Adım Adım</button>
+          <button class="ctrl-btn btn-reset" id="btnReset" onclick="resetStage()">🔄 Sıfırla</button>
+        </div>
+        <div class="feedback-banner" id="feedbackBanner"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. MODÜL: ÖĞRETMEN SEVİYE EDİTÖRÜ
+       ========================================================= -->
+  <section id="tab-editor" class="tab-content">
+    <div class="editor-layout">
+      <div>
+        <h3 style="margin-bottom: 14px; color:var(--primary-dark);">🛠️ Harita Tasarım Ayarları</h3>
+        <div class="form-group">
+          <label>Seviye Adı:</label>
+          <input type="text" id="edName" class="form-control" value="Özel Görev 1">
+        </div>
+        <div class="form-group">
+          <label>Izgara Boyutu (5x5 - 8x8):</label>
+          <select id="edSize" class="form-control" onchange="initEditorGrid()">
+            <option value="5">5 x 5 (Başlangıç)</option>
+            <option value="6" selected>6 x 6 (Orta)</option>
+            <option value="7">7 x 7 (İleri)</option>
+            <option value="8">8 x 8 (Uzman)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Öğrenciye Kısa İpucu Metni:</label>
+          <input type="text" id="edHint" class="form-control" value="Engellere dikkat ederek yıldızı topla ve bayrağa ulaş!">
+        </div>
+        <div class="form-group">
+          <label>İdeal Blok Sayısı (3 Yıldız İçin):</label>
+          <input type="number" id="edIdeal" class="form-control" value="5" min="1" max="30">
+        </div>
+
+        <div class="form-group">
+          <label>Harita Araçları (Karelere Tıkla):</label>
+          <div class="tool-grid">
+            <button class="tool-btn active" id="tool-START" onclick="selectEditorTool('START')">🤖 Başlangıç</button>
+            <button class="tool-btn" id="tool-GOAL" onclick="selectEditorTool('GOAL')">🏁 Hedef Bayrağı</button>
+            <button class="tool-btn" id="tool-ROCK" onclick="selectEditorTool('ROCK')">🪨 Engel / Kaya</button>
+            <button class="tool-btn" id="tool-STAR" onclick="selectEditorTool('STAR')">⭐ Yıldız</button>
+            <button class="tool-btn" id="tool-EMPTY" onclick="selectEditorTool('EMPTY')" style="grid-column: span 2;">🧹 Kareyi Temizle</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Başlangıç Yönü (K / D / G / B):</label>
+          <select id="edDir" class="form-control" onchange="renderEditorGrid()">
+            <option value="0">⬆️ Kuzey (Yukarı)</option>
+            <option value="1" selected>➡️ Doğu (Sağ)</option>
+            <option value="2">⬇️ Güney (Aşağı)</option>
+            <option value="3">⬅️ Batı (Sol)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <h3 style="margin-bottom: 10px;">🗺️ Harita Önizleme (Yerleştirmek İçin Karelere Tıklayın)</h3>
+        <div class="game-grid" id="editorGrid" style="max-width: 410px; margin-bottom: 18px;"></div>
+        
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+          <button class="ctrl-btn btn-step" style="padding:0 18px;" onclick="testEditorLevel()">▶️ Haritayı Test Et</button>
+          <button class="ctrl-btn btn-run" style="padding:0 18px;" onclick="saveEditorLevel()">💾 Özel Seviye Olarak Kaydet</button>
+          <button class="ctrl-btn btn-reset" style="padding:0 18px;" onclick="exportEditorJSON()">📤 Seviyeyi JSON Olarak İndir</button>
+          <label class="nav-btn" style="cursor:pointer;">
+            📥 JSON Yükle
+            <input type="file" accept=".json" style="display:none;" onchange="importEditorJSON(event)">
+          </label>
+        </div>
+        <div id="editorToast" class="feedback-banner feedback-win" style="width:100%; max-width:520px; margin-top:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. MODÜL: YAZDIRILABİLİR A4 ÇALIŞMA KAĞIDI
+       ========================================================= -->
+  <section id="tab-worksheet" class="tab-content">
+    <div class="worksheet-toolbar">
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <label style="font-weight:800;">Harita Seç:</label>
+        <select id="wsLevelSelect" class="form-control" style="width:auto;" onchange="renderWorksheet()"></select>
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="wsShowAnswer" onchange="toggleAnswerKey()" style="width:20px; height:20px;">
+          Cevap Anahtarını Göster/Gizle
+        </label>
+      </div>
+      <button class="ctrl-btn btn-run" style="padding: 0 22px;" onclick="window.print()">🖨️ Şimdi Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="a4-sheet">
+      <div class="ws-header">
+        <div class="ws-title">🤖 Bilgisayarsız Kodlama Etkinlik Kağıdı</div>
+        <div class="ws-meta">
+          <div>Öğrenci Adı-Soyadı: ............................................</div>
+          <div>Sınıfı: .................</div>
+          <div>Tarih: ..../..../202...</div>
+        </div>
+      </div>
+
+      <p style="margin-bottom: 14px; font-size: 0.98rem; line-height: 1.4;">
+        <strong>Etkinlik Görevi (<span id="wsLvlName">Seviye 1</span>):</strong> <span id="wsLvlHint"></span>
+        Robotun başlangıç yönüne dikkat ederek doğru komutları sırasıyla sağdaki algoritma kutucuklarına yazınız.
+      </p>
+
+      <div class="ws-body">
+        <div>
+          <div class="ws-grid-box">
+            <strong>Oyun Haritası</strong>
+            <div class="ws-grid" id="wsGrid"></div>
+            <div style="font-size:0.85rem; margin-top:8px; font-weight:700;">
+              🤖 Başlangıç &nbsp;|&nbsp; 🏁 Hedef &nbsp;|&nbsp; ⭐ Yıldız &nbsp;|&nbsp; 🪨 Engel
+            </div>
+          </div>
+
+          <div class="ws-commands-pool">
+            <div style="text-align:center; font-weight:800;">✂️ Komut Blokları Havuzu</div>
+            <div style="text-align:center; font-size:0.8rem; margin-top:2px;">(Kullanacağın komutları seçerek sağdaki kutulara yazabilirsin)</div>
+            <div class="ws-pool-items">
+              <span class="ws-chip">⬆️ İleri Git</span>
+              <span class="ws-chip">↪️ Sağa Dön</span>
+              <span class="ws-chip">↩️ Sola Dön</span>
+              <span class="ws-chip">⭐ Yıldızı Topla</span>
+              <span class="ws-chip">🔄 ... Defa Tekrarla</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-steps-box">
+          <div style="font-weight:800; margin-bottom:10px; text-align:center;">📝 Algoritma Adımlarım (1 - 12)</div>
+          <div id="wsStepsContainer"></div>
+        </div>
+      </div>
+
+      <div class="ws-answer-key" id="wsAnswerBox">
+        <strong>🔑 Öğretmen Cevap Anahtarı (En Kısa Çözüm Adımları):</strong>
+        <div id="wsAnswerText" style="margin-top:4px;"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- BÖLÜM TAMAMLANDI MODALI -->
+<div class="modal-overlay" id="winModal">
+  <div class="modal-card">
+    <div style="font-size: 3.6rem; margin-bottom: 8px;" id="modalStars">⭐⭐⭐</div>
+    <h2 style="color: var(--action-dark); margin-bottom: 8px; font-size: 1.6rem;">Harika İş Çıkardın!</h2>
+    <p id="modalMsg" style="color: var(--text-muted); margin-bottom: 22px; font-weight: 700; font-size: 1rem;"></p>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="ctrl-btn btn-reset" style="padding:0 18px;" onclick="closeWinModal()">🔄 Tekrar Oyna</button>
+      <button class="ctrl-btn btn-run" style="padding:0 20px;" id="modalNextBtn" onclick="nextLevel()">Sonraki Seviye ➡️</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     1. WEB AUDIO API SENTEZ SES EFEKTLERİ
+     ========================================================= */
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, type, duration, delay = 0) {
+    if (!soundEnabled) return;
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    } catch (e) { /* Ses engellenirse sessiz devam et */ }
+  }
+
+  const sfx = {
+    click: () => playTone(540, 'sine', 0.08),
+    step: () => playTone(340, 'triangle', 0.11),
+    star: () => { playTone(587.33, 'sine', 0.12, 0); playTone(880, 'sine', 0.22, 0.11); },
+    bump: () => { playTone(165, 'sawtooth', 0.18, 0); playTone(125, 'sawtooth', 0.25, 0.14); },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.24, i * 0.12));
+    }
+  };
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+  }
+
+  /* =========================================================
+     2. YÖN SABİTLERİ VE 8 MÜFREDAT SEVİYESİ
+     ========================================================= */
+  // 0: Kuzey (Yukarı), 1: Doğu (Sağ), 2: Güney (Aşağı), 3: Batı (Sol)
+  const DIRS = [
+    { dr: -1, dc: 0, arrow: '▲', deg: 0 },
+    { dr: 0, dc: 1, arrow: '▶', deg: 90 },
+    { dr: 1, dc: 0, arrow: '▼', deg: 180 },
+    { dr: 0, dc: -1, arrow: '◀', deg: 270 }
+  ];
+
+  const DEFAULT_LEVELS = [
+    {
+      id: 'lvl-1', name: 'Seviye 1: Temel Sıralama', size: 5, ideal: 3,
+      hint: 'Düz yolda 3 adım ileri giderek hedef bayrağa ulaş!',
+      start: { r: 2, c: 0, dir: 1 }, goal: { r: 2, c: 3 },
+      rocks: [], stars: [],
+      sampleSolution: '1. İleri Git, 2. İleri Git, 3. İleri Git'
+    },
+    {
+      id: 'lvl-2', name: 'Seviye 2: Yön Değiştirme', size: 5, ideal: 5,
+      hint: 'L şeklindeki yolda ilerle, köşeden Sağa Dön ve bayrağa var.',
+      start: { r: 1, c: 1, dir: 1 }, goal: { r: 3, c: 3 },
+      rocks: [{ r: 2, c: 1 }, { r: 2, c: 2 }], stars: [],
+      sampleSolution: 'İleri Git, İleri Git, Sağa Dön, İleri Git, İleri Git'
+    },
+    {
+      id: 'lvl-3', name: 'Seviye 3: Engellerden Kaçınma', size: 6, ideal: 7,
+      hint: 'Kayaların etrafından dolanarak hedefe ulaş.',
+      start: { r: 4, c: 1, dir: 0 }, goal: { r: 1, c: 3 },
+      rocks: [{ r: 2, c: 1 }, { r: 3, c: 2 }, { r: 1, c: 2 }], stars: [],
+      sampleSolution: 'İleri, İleri, Sağa Dön, İleri, İleri, Sola Dön, İleri'
+    },
+    {
+      id: 'lvl-4', name: 'Seviye 4: Görev Tamamlama', size: 6, ideal: 6,
+      hint: 'Yoldaki yıldızı topla ve ardından hedef bayrağa ulaş!',
+      start: { r: 3, c: 0, dir: 1 }, goal: { r: 3, c: 4 },
+      rocks: [{ r: 2, c: 2 }, { r: 4, c: 2 }], stars: [{ r: 3, c: 2 }],
+      sampleSolution: 'İleri Git, İleri Git, Yıldızı Topla, İleri Git, İleri Git'
+    },
+    {
+      id: 'lvl-5', name: 'Seviye 5: Döngüye Giriş', size: 6, ideal: 2,
+      hint: 'Uzun düz yolu tek tek blok koymak yerine "Tekrarla" döngüsü ile geç!',
+      start: { r: 2, c: 0, dir: 1 }, goal: { r: 2, c: 5 },
+      rocks: [{ r: 1, c: 2 }, { r: 3, c: 3 }], stars: [],
+      sampleSolution: '5 Defa Tekrarla [ İleri Git ]'
+    },
+    {
+      id: 'lvl-6', name: 'Seviye 6: Desen Oluşturma', size: 7, ideal: 5,
+      hint: 'Merdiven basamağı şeklindeki yolda döngü içine birden fazla komut koy.',
+      start: { r: 5, c: 1, dir: 0 }, goal: { r: 2, c: 4 },
+      rocks: [{ r: 5, c: 2 }, { r: 4, c: 3 }, { r: 3, c: 4 }], stars: [],
+      sampleSolution: '3 Defa Tekrarla [ İleri Git, Sağa Dön, İleri Git, Sola Dön ]'
+    },
+    {
+      id: 'lvl-7', name: 'Seviye 7: Çoklu Yıldız ve Döngü', size: 7, ideal: 4,
+      hint: 'Yol üzerindeki 3 yıldızı döngü yardımıyla toplayıp hedefe ulaş!',
+      start: { r: 3, c: 0, dir: 1 }, goal: { r: 3, c: 6 },
+      rocks: [], stars: [{ r: 3, c: 2 }, { r: 3, c: 4 }, { r: 3, c: 6 }],
+      sampleSolution: '3 Defa Tekrarla [ İleri Git, İleri Git, Yıldızı Topla ]'
+    },
+    {
+      id: 'lvl-8', name: 'Seviye 8: Büyük Final', size: 8, ideal: 7,
+      hint: 'Engelleri aş, 2 yıldızı topla ve ardışık döngülerle final bayrağına ulaş!',
+      start: { r: 6, c: 1, dir: 0 }, goal: { r: 2, c: 5 },
+      rocks: [{ r: 3, c: 1 }, { r: 2, c: 2 }, { r: 5, c: 4 }, { r: 3, c: 4 }],
+      stars: [{ r: 4, c: 1 }, { r: 4, c: 4 }],
+      sampleSolution: '2x [ İleri ], Yıldız Topla, Sağa Dön, 3x [ İleri ], Yıldız Topla, Sola Dön, 2x [ İleri ], Sağa Dön, İleri'
+    }
+  ];
+
+  /* =========================================================
+     3. UYGULAMA DURUMU (STATE) VE LOCALSTORAGE
+     ========================================================= */
+  let customLevels = JSON.parse(localStorage.getItem('bk_custom_levels_v2') || '[]');
+  let progress = JSON.parse(localStorage.getItem('bk_progress_v2') || '{}');
+  let allLevels = [...DEFAULT_LEVELS, ...customLevels];
+  let currentLevelIdx = 0;
+  let workspaceBlocks = [];
+  let robotState = { r: 0, c: 0, dir: 1, collectedStars: [] };
+  let isRunning = false;
+  let stepQueue = [];
+  let stepPointer = 0;
+
+  function initApp() {
+    allLevels = [...DEFAULT_LEVELS, ...customLevels];
+    renderLevelBar();
+    loadLevel(0);
+    initEditorGrid();
+    populateWorksheetSelect();
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.getElementById('nav-' + tabName).classList.add('active');
+    if (tabName === 'worksheet') {
+      populateWorksheetSelect();
+      renderWorksheet();
+    }
+  }
+
+  /* =========================================================
+     4. SEVİYE ÇUBUĞU VE OYUN SAHNESİ
+     ========================================================= */
+  function renderLevelBar() {
+    const defContainer = document.getElementById('defaultLevelList');
+    const cusContainer = document.getElementById('customLevelList');
+    defContainer.innerHTML = '';
+    cusContainer.innerHTML = '';
+
+    allLevels.forEach((lvl, idx) => {
+      const stars = progress[lvl.id] || 0;
+      const starStr = stars > 0 ? '⭐'.repeat(stars) : '☆☆☆';
+      const isCustom = idx >= DEFAULT_LEVELS.length;
+
+      if (isCustom && cusContainer.children.length === 0) {
+        const badge = document.createElement('span');
+        badge.className = 'custom-divider';
+        badge.textContent = 'Özel Seviyelerim:';
+        cusContainer.appendChild(badge);
+      }
+
+      const chip = document.createElement('button');
+      chip.className = `lvl-chip ${idx === currentLevelIdx ? 'active' : ''} ${isCustom ? 'custom' : ''}`;
+      chip.innerHTML = `<span>${isCustom ? lvl.name : 'S' + (idx + 1)}</span><span class="lvl-stars">${starStr}</span>`;
+      chip.onclick = () => loadLevel(idx);
+
+      if (isCustom) cusContainer.appendChild(chip);
+      else defContainer.appendChild(chip);
+    });
+  }
+
+  function loadLevel(idx) {
+    currentLevelIdx = idx;
+    const lvl = allLevels[idx];
+    document.getElementById('stageLevelTitle').textContent = lvl.name;
+    document.getElementById('levelHintBox').textContent = '💡 ' + lvl.hint;
+    document.getElementById('idealBlockInfo').textContent = `🎯 İdeal Blok Sayısı: ${lvl.ideal}`;
+    workspaceBlocks = [];
+    renderWorkspace();
+    resetStage();
+    renderLevelBar();
+  }
+
+  function resetStage() {
+    isRunning = false;
+    stepQueue = [];
+    stepPointer = 0;
+    const lvl = allLevels[currentLevelIdx];
+    robotState = {
+      r: lvl.start.r,
+      c: lvl.start.c,
+      dir: lvl.start.dir,
+      collectedStars: []
+    };
+    clearHighlight();
+    hideFeedback();
+    setButtonsDisabled(false);
+    renderGrid();
+    updateStarCounter();
+  }
+
+  function updateStarCounter() {
+    const lvl = allLevels[currentLevelIdx];
+    document.getElementById('starCounter').textContent = `⭐ ${robotState.collectedStars.length} / ${lvl.stars.length}`;
+  }
+
+  function renderGrid() {
+    const lvl = allLevels[currentLevelIdx];
+    const gridEl = document.getElementById('gameGrid');
+    gridEl.style.gridTemplateColumns = `repeat(${lvl.size}, 1fr)`;
+    gridEl.style.gridTemplateRows = `repeat(${lvl.size}, 1fr)`;
+    gridEl.innerHTML = '';
+
+    for (let r = 0; r < lvl.size; r++) {
+      for (let c = 0; c < lvl.size; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        const isGoal = lvl.goal.r === r && lvl.goal.c === c;
+        const isRock = lvl.rocks.some(rk => rk.r === r && rk.c === c);
+        const hasStar = lvl.stars.some(st => st.r === r && st.c === c) && !robotState.collectedStars.includes(`${r},${c}`);
+
+        if (isGoal && hasStar) {
+          cell.innerHTML = `🏁<span style="position:absolute; font-size:1.1rem; bottom:2px; right:2px;">⭐</span>`;
+        } else if (isGoal) {
+          cell.textContent = '🏁';
+        } else if (isRock) {
+          cell.textContent = '🪨';
+        } else if (hasStar) {
+          cell.textContent = '⭐';
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+
+    // Robot Karakteri
+    const sprite = document.createElement('div');
+    sprite.className = 'character-sprite';
+    sprite.id = 'robotSprite';
+    const cellPct = 100 / lvl.size;
+    sprite.style.width = cellPct + '%';
+    sprite.style.height = cellPct + '%';
+    sprite.style.top = (robotState.r * cellPct) + '%';
+    sprite.style.left = (robotState.c * cellPct) + '%';
+    sprite.style.transform = `rotate(${DIRS[robotState.dir].deg}deg)`;
+    sprite.innerHTML = `<div class="char-inner">🤖<div class="dir-arrow">▲</div></div>`;
+    gridEl.appendChild(sprite);
+  }
+
+  /* =========================================================
+     5. BLOK EKLEME, SÜRÜKLE-BIRAK VE DÜZENLEME
+     ========================================================= */
+  let draggedData = null;
+
+  function dragPalette(ev, type) {
+    draggedData = { source: 'PALETTE', type };
+  }
+
+  function dragExisting(ev, idx, parentIdx = null) {
+    ev.stopPropagation();
+    draggedData = { source: 'WORKSPACE', idx, parentIdx };
+  }
+
+  function allowDrop(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.currentTarget.classList.add('drag-over');
+  }
+
+  function leaveDrop(ev) {
+    ev.currentTarget.classList.remove('drag-over');
+  }
+
+  function dropWorkspace(ev, targetLoopId) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.currentTarget.classList.remove('drag-over');
+    if (!draggedData) return;
+
+    if (draggedData.source === 'PALETTE') {
+      if (targetLoopId !== null && draggedData.type === 'LOOP') return; // İç içe döngü engeli
+      addBlock(draggedData.type, targetLoopId);
+    } else if (draggedData.source === 'WORKSPACE') {
+      let movedItem;
+      if (draggedData.parentIdx === null) {
+        movedItem = workspaceBlocks.splice(draggedData.idx, 1)[0];
+      } else {
+        movedItem = workspaceBlocks[draggedData.parentIdx].children.splice(draggedData.idx, 1)[0];
+      }
+      if (targetLoopId === null) {
+        workspaceBlocks.push(movedItem);
+      } else if (movedItem.type !== 'LOOP') {
+        const loopObj = workspaceBlocks.find(b => b.id === targetLoopId);
+        if (loopObj) loopObj.children.push(movedItem);
+      }
+      sfx.click();
+      renderWorkspace();
+    }
+    draggedData = null;
+  }
+
+  function addBlock(type, targetLoopId = null) {
+    if (isRunning) return;
+    sfx.click();
+    const newBlock = {
+      id: 'blk_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+      type
+    };
+    if (type === 'LOOP') {
+      newBlock.count = 3;
+      newBlock.children = [];
+      workspaceBlocks.push(newBlock);
+    } else if (targetLoopId !== null) {
+      const loopBlock = workspaceBlocks.find(b => b.id === targetLoopId);
+      if (loopBlock) loopBlock.children.push(newBlock);
+    } else {
+      workspaceBlocks.push(newBlock);
+    }
+    renderWorkspace();
+  }
+
+  function removeBlock(idx, parentIdx = null) {
+    if (isRunning) return;
+    sfx.click();
+    if (parentIdx === null) {
+      workspaceBlocks.splice(idx, 1);
+    } else {
+      workspaceBlocks[parentIdx].children.splice(idx, 1);
+    }
+    renderWorkspace();
+  }
+
+  function updateLoopCount(idx, val) {
+    workspaceBlocks[idx].count = parseInt(val, 10);
+    sfx.click();
+  }
+
+  function clearWorkspace() {
+    if (isRunning) return;
+    workspaceBlocks = [];
+    renderWorkspace();
+    resetStage();
+  }
+
+  function getBlockLabel(type) {
+    switch (type) {
+      case 'MOVE': return '⬆️ İleri Git';
+      case 'RIGHT': return '↪️ Sağa Dön';
+      case 'LEFT': return '↩️ Sola Dön';
+      case 'COLLECT': return '⭐ Yıldızı Topla';
+      default: return type;
+    }
+  }
+
+  function getBlockClass(type) {
+    return type === 'COLLECT' ? 'block-action' : 'block-move';
+  }
+
+  function renderWorkspace() {
+    const area = document.getElementById('workspaceArea');
+    area.innerHTML = '';
+
+    if (workspaceBlocks.length === 0) {
+      area.innerHTML = `<div style="text-align:center; color:#94A3B8; margin-top:45px; font-weight:700; padding:12px;">
+        Sol taraftaki kod bloklarına tıklayarak veya buraya sürükleyerek algoritmanı oluştur!
+      </div>`;
+      return;
+    }
+
+    workspaceBlocks.forEach((blk, idx) => {
+      if (blk.type === 'LOOP') {
+        const loopEl = document.createElement('div');
+        loopEl.className = 'code-block block-loop';
+        loopEl.id = blk.id;
+        loopEl.draggable = true;
+        loopEl.ondragstart = (e) => dragExisting(e, idx, null);
+
+        const optionsHtml = [2, 3, 4, 5].map(n => `<option value="${n}" ${blk.count === n ? 'selected' : ''}>${n}</option>`).join('');
+
+        loopEl.innerHTML = `
+          <div class="loop-header">
+            <div>🔄 <select class="loop-select" onchange="updateLoopCount(${idx}, this.value)" onclick="event.stopPropagation()">${optionsHtml}</select> Defa Tekrarla</div>
+            <button class="mini-btn" onclick="removeBlock(${idx}, null)" title="Sil">✕</button>
+          </div>
+          <div class="loop-body" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropWorkspace(event, '${blk.id}')"></div>
+        `;
+
+        const bodyEl = loopEl.querySelector('.loop-body');
+        if (blk.children.length === 0) {
+          bodyEl.innerHTML = `<div class="loop-placeholder">Tekrarlanacak blokları buraya sürükle</div>`;
+        } else {
+          blk.children.forEach((child, cIdx) => {
+            const cEl = document.createElement('div');
+            cEl.className = `code-block ${getBlockClass(child.type)}`;
+            cEl.id = child.id;
+            cEl.draggable = true;
+            cEl.ondragstart = (e) => dragExisting(e, cIdx, idx);
+            cEl.innerHTML = `<span>${getBlockLabel(child.type)}</span><button class="mini-btn" onclick="removeBlock(${cIdx}, ${idx})" title="Sil">✕</button>`;
+            bodyEl.appendChild(cEl);
+          });
+        }
+        area.appendChild(loopEl);
+      } else {
+        const el = document.createElement('div');
+        el.className = `code-block ${getBlockClass(blk.type)}`;
+        el.id = blk.id;
+        el.draggable = true;
+        el.ondragstart = (e) => dragExisting(e, idx, null);
+        el.innerHTML = `<span>${getBlockLabel(blk.type)}</span><button class="mini-btn" onclick="removeBlock(${idx}, null)" title="Sil">✕</button>`;
+        area.appendChild(el);
+      }
+    });
+  }
+
+  /* =========================================================
+     6. KOD ÇALIŞTIRMA VE ADIM ADIM HATA AYIKLAMA MOTORU
+     ========================================================= */
+  function compileSteps() {
+    const queue = [];
+    workspaceBlocks.forEach(blk => {
+      if (blk.type === 'LOOP') {
+        for (let i = 0; i < blk.count; i++) {
+          blk.children.forEach(child => {
+            queue.push({ type: child.type, blockId: child.id });
+          });
+        }
+      } else {
+        queue.push({ type: blk.type, blockId: blk.id });
+      }
+    });
+    return queue;
+  }
+
+  function countUsedBlocks() {
+    let total = 0;
+    workspaceBlocks.forEach(b => {
+      total += 1;
+      if (b.type === 'LOOP') total += b.children.length;
+    });
+    return total;
+  }
+
+  function clearHighlight() {
+    document.querySelectorAll('.active-step').forEach(el => el.classList.remove('active-step'));
+  }
+
+  function highlightBlock(blockId) {
+    clearHighlight();
+    const el = document.getElementById(blockId);
+    if (el) el.classList.add('active-step');
+  }
+
+  function showFeedback(msg, type) {
+    const banner = document.getElementById('feedbackBanner');
+    banner.textContent = msg;
+    banner.className = `feedback-banner feedback-${type}`;
+    banner.style.display = 'block';
+  }
+
+  function hideFeedback() {
+    document.getElementById('feedbackBanner').style.display = 'none';
+  }
+
+  function setButtonsDisabled(state) {
+    document.getElementById('btnRun').disabled = state;
+    document.getElementById('btnStep').disabled = state;
+  }
+
+  async function runProgram() {
+    if (isRunning) return;
+    resetStage();
+    stepQueue = compileSteps();
+    if (stepQueue.length === 0) {
+      showFeedback('Önce kodlama alanına en az bir blok eklemelisin!', 'info');
+      return;
+    }
+
+    isRunning = true;
+    setButtonsDisabled(true);
+
+    for (let i = 0; i < stepQueue.length; i++) {
+      if (!isRunning) return;
+      const ok = executeSingleAction(stepQueue[i]);
+      if (!ok) {
+        isRunning = false;
+        setButtonsDisabled(false);
+        return;
+      }
+      await new Promise(res => setTimeout(res, 460));
+    }
+
+    isRunning = false;
+    setButtonsDisabled(false);
+    checkEndResult();
+  }
+
+  function stepProgram() {
+    if (isRunning) return;
+    if (stepQueue.length === 0) {
+      resetStage();
+      stepQueue = compileSteps();
+      if (stepQueue.length === 0) {
+        showFeedback('Adım adım çalıştırmak için blok ekle!', 'info');
+        return;
+      }
+    }
+
+    if (stepPointer < stepQueue.length) {
+      const ok = executeSingleAction(stepQueue[stepPointer]);
+      stepPointer++;
+      if (!ok) {
+        stepQueue = [];
+        stepPointer = 0;
+        return;
+      }
+      if (stepPointer === stepQueue.length) {
+        setTimeout(checkEndResult, 350);
+        stepQueue = [];
+        stepPointer = 0;
+      }
+    }
+  }
+
+  function executeSingleAction(step) {
+    highlightBlock(step.blockId);
+    const lvl = allLevels[currentLevelIdx];
+
+    if (step.type === 'RIGHT') {
+      robotState.dir = (robotState.dir + 1) % 4;
+      sfx.step();
+      renderGrid();
+      return true;
+    }
+    if (step.type === 'LEFT') {
+      robotState.dir = (robotState.dir + 3) % 4;
+      sfx.step();
+      renderGrid();
+      return true;
+    }
+    if (step.type === 'MOVE') {
+      const nr = robotState.r + DIRS[robotState.dir].dr;
+      const nc = robotState.c + DIRS[robotState.dir].dc;
+
+      if (nr < 0 || nr >= lvl.size || nc < 0 || nc >= lvl.size) {
+        sfx.bump();
+        showFeedback('Neredeyse oldu! Robot oyun alanının dışına çıkamaz, adımları tekrar kontrol edelim.', 'warn');
+        return false;
+      }
+      if (lvl.rocks.some(rk => rk.r === nr && rk.c === nc)) {
+        sfx.bump();
+        showFeedback('Neredeyse oldu! Önümüzde bir kaya var, etrafından dolanmayı deneyelim.', 'warn');
+        return false;
+      }
+      robotState.r = nr;
+      robotState.c = nc;
+      sfx.step();
+      renderGrid();
+      return true;
+    }
+    if (step.type === 'COLLECT') {
+      const key = `${robotState.r},${robotState.c}`;
+      const hasStar = lvl.stars.some(st => st.r === robotState.r && st.c === robotState.c);
+      if (hasStar && !robotState.collectedStars.includes(key)) {
+        robotState.collectedStars.push(key);
+        sfx.star();
+        updateStarCounter();
+        renderGrid();
+      } else {
+        sfx.step();
+      }
+      return true;
+    }
+    return true;
+  }
+
+  function checkEndResult() {
+    clearHighlight();
+    const lvl = allLevels[currentLevelIdx];
+    const atGoal = robotState.r === lvl.goal.r && robotState.c === lvl.goal.c;
+    const allStarsCollected = robotState.collectedStars.length === lvl.stars.length;
+
+    if (atGoal && allStarsCollected) {
+      sfx.win();
+      launchConfetti();
+      const used = countUsedBlocks();
+      let earnedStars = 1;
+      if (used <= lvl.ideal) earnedStars = 3;
+      else if (used <= lvl.ideal + 2) earnedStars = 2;
+
+      if (!progress[lvl.id] || progress[lvl.id] < earnedStars) {
+        progress[lvl.id] = earnedStars;
+        localStorage.setItem('bk_progress_v2', JSON.stringify(progress));
+        renderLevelBar();
+      }
+
+      document.getElementById('modalStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+      document.getElementById('modalMsg').textContent = `Görevi ${used} blok kullanarak tamamladın! (İdeal: ${lvl.ideal} blok)`;
+      document.getElementById('modalNextBtn').style.display = currentLevelIdx < allLevels.length - 1 ? 'inline-flex' : 'none';
+      document.getElementById('winModal').style.display = 'flex';
+    } else if (atGoal && !allStarsCollected) {
+      sfx.bump();
+      showFeedback('Neredeyse oldu! Bayrağa ulaştın ama yoldaki yıldızları toplamayı unuttun. Adımları tekrar kontrol edelim!', 'warn');
+    } else {
+      sfx.bump();
+      showFeedback('Neredeyse oldu! Henüz hedef bayrağa ulaşamadık, adımları tekrar kontrol edelim.', 'warn');
+    }
+  }
+
+  function closeWinModal() {
+    document.getElementById('winModal').style.display = 'none';
+    resetStage();
+  }
+
+  function nextLevel() {
+    document.getElementById('winModal').style.display = 'none';
+    if (currentLevelIdx < allLevels.length - 1) {
+      loadLevel(currentLevelIdx + 1);
+    }
+  }
+
+  /* =========================================================
+     7. ÖĞRETMEN SEVİYE EDİTÖRÜ MODÜLÜ
+     ========================================================= */
+  let editorTool = 'START';
+  let editorData = {
+    size: 6,
+    start: { r: 2, c: 0, dir: 1 },
+    goal: { r: 2, c: 5 },
+    rocks: [],
+    stars: []
+  };
+
+  function showEditorToast(msg) {
+    const el = document.getElementById('editorToast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  function selectEditorTool(tool) {
+    editorTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tool-' + tool).classList.add('active');
+  }
+
+  function initEditorGrid() {
+    const size = parseInt(document.getElementById('edSize').value, 10);
+    editorData = {
+      size,
+      start: { r: Math.floor(size / 2), c: 0, dir: parseInt(document.getElementById('edDir').value, 10) },
+      goal: { r: Math.floor(size / 2), c: size - 1 },
+      rocks: [],
+      stars: []
+    };
+    renderEditorGrid();
+  }
+
+  function renderEditorGrid() {
+    editorData.start.dir = parseInt(document.getElementById('edDir').value, 10);
+    const gridEl = document.getElementById('editorGrid');
+    gridEl.style.gridTemplateColumns = `repeat(${editorData.size}, 1fr)`;
+    gridEl.style.gridTemplateRows = `repeat(${editorData.size}, 1fr)`;
+    gridEl.innerHTML = '';
+
+    for (let r = 0; r < editorData.size; r++) {
+      for (let c = 0; c < editorData.size; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell editor-grid-cell';
+        cell.onclick = () => handleEditorCellClick(r, c);
+
+        if (editorData.start.r === r && editorData.start.c === c) {
+          cell.innerHTML = `🤖<span style="font-size:0.85rem; position:absolute; top:2px; right:4px; font-weight:bold;">${DIRS[editorData.start.dir].arrow}</span>`;
+        } else if (editorData.goal.r === r && editorData.goal.c === c) {
+          cell.textContent = '🏁';
+        } else if (editorData.rocks.some(rk => rk.r === r && rk.c === c)) {
+          cell.textContent = '🪨';
+        } else if (editorData.stars.some(st => st.r === r && st.c === c)) {
+          cell.textContent = '⭐';
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+  }
+
+  function handleEditorCellClick(r, c) {
+    sfx.click();
+    editorData.rocks = editorData.rocks.filter(rk => !(rk.r === r && rk.c === c));
+    editorData.stars = editorData.stars.filter(st => !(st.r === r && st.c === c));
+
+    if (editorTool === 'START') {
+      editorData.start.r = r;
+      editorData.start.c = c;
+    } else if (editorTool === 'GOAL') {
+      editorData.goal = { r, c };
+    } else if (editorTool === 'ROCK') {
+      if ((editorData.start.r === r && editorData.start.c === c) || (editorData.goal.r === r && editorData.goal.c === c)) return;
+      editorData.rocks.push({ r, c });
+    } else if (editorTool === 'STAR') {
+      if ((editorData.start.r === r && editorData.start.c === c) || (editorData.goal.r === r && editorData.goal.c === c)) return;
+      editorData.stars.push({ r, c });
+    }
+    renderEditorGrid();
+  }
+
+  function buildEditorLevelObject() {
+    return {
+      id: 'custom_' + Date.now(),
+      name: document.getElementById('edName').value.trim() || 'Özel Seviye',
+      size: editorData.size,
+      ideal: parseInt(document.getElementById('edIdeal').value, 10) || 5,
+      hint: document.getElementById('edHint').value.trim() || 'Hedefe ulaş!',
+      start: { ...editorData.start },
+      goal: { ...editorData.goal },
+      rocks: [...editorData.rocks],
+      stars: [...editorData.stars],
+      sampleSolution: 'Öğretmen tarafından tasarlanan özel görev haritası.'
+    };
+  }
+
+  function testEditorLevel() {
+    const tempLvl = buildEditorLevelObject();
+    allLevels = [...DEFAULT_LEVELS, ...customLevels, tempLvl];
+    switchTab('game');
+    loadLevel(allLevels.length - 1);
+  }
+
+  function saveEditorLevel() {
+    const newLvl = buildEditorLevelObject();
+    customLevels.push(newLvl);
+    localStorage.setItem('bk_custom_levels_v2', JSON.stringify(customLevels));
+    allLevels = [...DEFAULT_LEVELS, ...customLevels];
+    showEditorToast('✅ "' + newLvl.name + '" Özel Seviyelerim listesine kaydedildi!');
+    renderLevelBar();
+  }
+
+  function exportEditorJSON() {
+    const lvlObj = buildEditorLevelObject();
+    const blob = new Blob([JSON.stringify(lvlObj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${lvlObj.name.replace(/\s+/g, '_')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importEditorJSON(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed.size || !parsed.start || !parsed.goal) throw new Error('Geçersiz dosya');
+        document.getElementById('edName').value = parsed.name || 'Yüklenen Seviye';
+        document.getElementById('edSize').value = parsed.size;
+        document.getElementById('edHint').value = parsed.hint || '';
+        document.getElementById('edIdeal').value = parsed.ideal || 5;
+        document.getElementById('edDir').value = parsed.start.dir || 1;
+        editorData = {
+          size: parsed.size,
+          start: parsed.start,
+          goal: parsed.goal,
+          rocks: parsed.rocks || [],
+          stars: parsed.stars || []
+        };
+        renderEditorGrid();
+        showEditorToast('📥 Seviye dosyası başarıyla editöre yüklendi!');
+      } catch (err) {
+        showEditorToast('⚠️ Hata: Geçerli bir seviye JSON dosyası seçiniz.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* =========================================================
+     8. YAZDIRILABİLİR A4 ÇALIŞMA KAĞIDI MODÜLÜ
+     ========================================================= */
+  function populateWorksheetSelect() {
+    const sel = document.getElementById('wsLevelSelect');
+    const prevVal = sel.value;
+    sel.innerHTML = '';
+    allLevels.forEach((lvl, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = lvl.name;
+      sel.appendChild(opt);
+    });
+    if (prevVal && prevVal < allLevels.length) sel.value = prevVal;
+    else sel.value = currentLevelIdx;
+  }
+
+  function renderWorksheet() {
+    const idx = parseInt(document.getElementById('wsLevelSelect').value, 10) || 0;
+    const lvl = allLevels[idx];
+    document.getElementById('wsLvlName').textContent = lvl.name;
+    document.getElementById('wsLvlHint').textContent = lvl.hint;
+    document.getElementById('wsAnswerText').textContent = lvl.sampleSolution || 'Hedefe en kısa yoldan ulaşan komut dizisi.';
+
+    const gridEl = document.getElementById('wsGrid');
+    gridEl.style.gridTemplateColumns = `repeat(${lvl.size}, 1fr)`;
+    gridEl.style.gridTemplateRows = `repeat(${lvl.size}, 1fr)`;
+    gridEl.innerHTML = '';
+
+    for (let r = 0; r < lvl.size; r++) {
+      for (let c = 0; c < lvl.size; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'ws-cell';
+        if (lvl.start.r === r && lvl.start.c === c) {
+          cell.innerHTML = `🤖<sup style="font-size:0.8rem; font-weight:900;">${DIRS[lvl.start.dir].arrow}</sup>`;
+        } else if (lvl.goal.r === r && lvl.goal.c === c) {
+          cell.textContent = '🏁';
+        } else if (lvl.rocks.some(rk => rk.r === r && rk.c === c)) {
+          cell.textContent = '🪨';
+        } else if (lvl.stars.some(st => st.r === r && st.c === c)) {
+          cell.textContent = '⭐';
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+
+    const stepsContainer = document.getElementById('wsStepsContainer');
+    stepsContainer.innerHTML = '';
+    for (let i = 1; i <= 12; i++) {
+      stepsContainer.innerHTML += `
+        <div class="ws-step-row">
+          <div class="ws-step-num">${i}</div>
+          <div class="ws-step-blank"></div>
+        </div>
+      `;
+    }
+  }
+
+  function toggleAnswerKey() {
+    const show = document.getElementById('wsShowAnswer').checked;
+    document.getElementById('wsAnswerBox').style.display = show ? 'block' : 'none';
+  }
+
+  /* =========================================================
+     9. KONFETİ ANİMASYONU
+     ========================================================= */
+  function launchConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const pieces = Array.from({ length: 100 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 4,
+      color: ['#4C97FF', '#59C059', '#FFAB19', '#FF6680', '#9966FF'][Math.floor(Math.random() * 5)],
+      vy: Math.random() * 3 + 2.5,
+      vx: Math.random() * 2 - 1
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        p.y += p.vy;
+        p.x += p.vx;
+      });
+      frame++;
+      if (frame < 130) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+  // Uygulamayı Başlat
+  initApp();
+</script>
+</body>
+</html>
